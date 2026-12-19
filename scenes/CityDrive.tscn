@@ -1,0 +1,102 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/car/Car.tscn" id="1_car"]
+[ext_resource type="PackedScene" path="res://scenes/road/CitySegment.tscn" id="2_seg"]
+[ext_resource type="Script" path="res://scripts/world/road_chain.gd" id="3_chain"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/camera/camera_selector.gd" id="5_selector"]
+[ext_resource type="Script" path="res://scripts/ui/car_hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="7_surface"]
+[ext_resource type="Script" path="res://scripts/player/pedestrian.gd" id="8_ped"]
+[ext_resource type="Script" path="res://scripts/world/city_flow.gd" id="9_flow"]
+
+[sub_resource type="BoxShape3D" id="Box_ground"]
+size = Vector3(1000, 2, 1000)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+size = Vector3(1000, 2, 1000)
+
+[sub_resource type="BoxShape3D" id="Box_park"]
+size = Vector3(60, 2, 60)
+
+[sub_resource type="CapsuleShape3D" id="Capsule_driver"]
+radius = 0.28
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.42, 0.45, 0.48, 1)
+roughness = 0.95
+
+[node name="CityDrive" type="Node3D"]
+
+[node name="Directional Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(50, -30, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("7_surface")
+kind = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("Box_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("Mesh_ground")
+material_override = SubResource("Mat_ground")
+
+[node name="ParkGround" type="StaticBody3D" parent="."]
+script = ExtResource("7_surface")
+kind = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -0.2, 60)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ParkGround"]
+shape = SubResource("Box_park")
+
+[node name="Car" parent="." instance=ExtResource("1_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="CityRoadSystem" type="Node3D" parent="."]
+script = ExtResource("3_chain")
+target = NodePath("../Car")
+step = Vector3(0, 0, 160)
+start_z = -40.0
+
+[node name="Seg_0" parent="CityRoadSystem" instance=ExtResource("2_seg")]
+
+[node name="Seg_1" parent="CityRoadSystem" instance=ExtResource("2_seg")]
+
+[node name="Seg_2" parent="CityRoadSystem" instance=ExtResource("2_seg")]
+
+[node name="Seg_3" parent="CityRoadSystem" instance=ExtResource("2_seg")]
+
+[node name="Seg_4" parent="CityRoadSystem" instance=ExtResource("2_seg")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10)
+fov = 60.0
+far = 900.0
+script = ExtResource("4_cam")
+target_path = NodePath("../Car")
+
+[node name="CameraSelector" type="Control" parent="."]
+script = ExtResource("5_selector")
+camera_path = NodePath("../Camera")
+
+[node name="CarHUD" type="Control" parent="."]
+script = ExtResource("6_hud")
+car_path = NodePath("../Car")
+
+[node name="CityPlayerCharacter" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.0, -1.2)
+script = ExtResource("8_ped")
+car_path = NodePath("../Car")
+camera_path = NodePath("../Camera")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CityPlayerCharacter"]
+shape = SubResource("Capsule_driver")
+
+[node name="UrbanPlayerFlow" type="Node3D" parent="."]
+script = ExtResource("9_flow")

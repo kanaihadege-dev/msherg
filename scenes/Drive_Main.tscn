@@ -1,0 +1,70 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/car/Car.tscn" id="1_car"]
+[ext_resource type="PackedScene" path="res://scenes/road/DesertSegment.tscn" id="2_seg"]
+[ext_resource type="Script" path="res://scripts/world/road_chain.gd" id="3_chain"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/camera/camera_selector.gd" id="5_selector"]
+[ext_resource type="Script" path="res://scripts/ui/car_hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="7_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_ground"]
+size = Vector3(3000, 2, 6000)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+size = Vector3(3000, 2, 6000)
+
+[sub_resource type="StandardMaterial3D" id="Mat_sand"]
+albedo_color = Color(0.72, 0.58, 0.38, 1)
+roughness = 1.0
+
+[node name="Drive_Main" type="Node3D"]
+
+[node name="Directional Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+rotation_degrees = Vector3(50, -30, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("7_surface")
+kind = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("Box_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("Mesh_ground")
+material_override = SubResource("Mat_sand")
+
+[node name="Car" parent="." instance=ExtResource("1_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="RoadChain" type="Node3D" parent="."]
+script = ExtResource("3_chain")
+target = NodePath("../Car")
+step = Vector3(650.002, 0, 1039.184)
+start_z = -60.0
+
+[node name="Seg_0" parent="RoadChain" instance=ExtResource("2_seg")]
+
+[node name="Seg_1" parent="RoadChain" instance=ExtResource("2_seg")]
+
+[node name="Seg_2" parent="RoadChain" instance=ExtResource("2_seg")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10)
+fov = 60.0
+far = 900.0
+script = ExtResource("4_cam")
+target_path = NodePath("../Car")
+
+[node name="CameraSelector" type="Control" parent="."]
+script = ExtResource("5_selector")
+camera_path = NodePath("../Camera")
+
+[node name="CarHUD" type="Control" parent="."]
+script = ExtResource("6_hud")
+car_path = NodePath("../Car")

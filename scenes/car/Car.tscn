@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_controller.gd" id="1_car"]
+[ext_resource type="PackedScene" path="res://assets/cars/newcar4/Models/NewCar4_Body_Game.fbx" id="2_body"]
+[ext_resource type="Script" path="res://scripts/car/skid_effects.gd" id="3_skid"]
+[ext_resource type="Script" path="res://scripts/car/vehicle_audio.gd" id="4_audio"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(1.6, 1.0, 3.2)
+
+[node name="Car" type="RigidBody3D" groups=["car"]]
+mass = 1200.0
+linear_damp = 0.3
+angular_damp = 1.0
+can_sleep = false
+script = ExtResource("1_car")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("Box_1")
+
+[node name="Body" parent="." instance=ExtResource("2_body")]
+
+[node name="SkidEffects" type="Node3D" parent="."]
+script = ExtResource("3_skid")
+
+[node name="VehicleAudio" type="Node" parent="."]
+script = ExtResource("4_audio")
