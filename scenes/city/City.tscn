@@ -1,0 +1,48 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/city/models/Noor_Tower.fbx" id="1_bld1"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Brick_Midrise.fbx" id="2_bld2"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Glass_Office_Tower.fbx" id="3_bld3"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Suburban_House.fbx" id="4_house"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Route66_Diner.fbx" id="5_diner"]
+[ext_resource type="PackedScene" path="res://assets/thirdparty/kenney/CityKitRoads/electricity-pole.fbx" id="6_pole"]
+[ext_resource type="PackedScene" path="res://assets/thirdparty/kenney/CityKitRoads/construction-cone.fbx" id="7_cone"]
+[ext_resource type="PackedScene" path="res://assets/thirdparty/kenney/NatureKit/tree_default.fbx" id="8_tree"]
+
+[node name="City" type="Node3D"]
+
+[node name="Noor_Tower" parent="." instance=ExtResource("1_bld1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -20)
+
+[node name="Brick_Midrise" parent="." instance=ExtResource("2_bld2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -18)
+
+[node name="Glass_Tower" parent="." instance=ExtResource("3_bld3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 24)
+
+[node name="House_A" parent="." instance=ExtResource("4_house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 8)
+
+[node name="House_B" parent="." instance=ExtResource("4_house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 6)
+
+[node name="Diner" parent="." instance=ExtResource("5_diner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 34)
+
+[node name="Pole_0" parent="." instance=ExtResource("6_pole")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 6)
+
+[node name="Pole_1" parent="." instance=ExtResource("6_pole")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -14)
+
+[node name="Cone_0" parent="." instance=ExtResource("7_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 18)
+
+[node name="Tree_0" parent="." instance=ExtResource("8_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 12)
+
+[node name="Tree_1" parent="." instance=ExtResource("8_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 10)
+
+[node name="Tree_2" parent="." instance=ExtResource("8_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -8)

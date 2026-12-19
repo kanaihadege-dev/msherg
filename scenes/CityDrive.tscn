@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/car/Car.tscn" id="1_car"]
 [ext_resource type="PackedScene" path="res://scenes/road/CitySegment.tscn" id="2_seg"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="7_surface"]
 [ext_resource type="Script" path="res://scripts/player/pedestrian.gd" id="8_ped"]
 [ext_resource type="Script" path="res://scripts/world/city_flow.gd" id="9_flow"]
+[ext_resource type="Script" path="res://scripts/world/terrain_follower.gd" id="10_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/city/City.tscn" id="11_city"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Service_Station.fbx" id="12_prop"]
 
 [sub_resource type="BoxShape3D" id="Box_ground"]
 size = Vector3(1000, 2, 1000)
@@ -35,8 +38,11 @@ light_energy = 1.15
 shadow_enabled = true
 
 [node name="Ground" type="StaticBody3D" parent="."]
-script = ExtResource("7_surface")
-kind = 0
+script = ExtResource("10_terrain")
+target = NodePath("../Car")
+step = 12.0
+half_size = 500.0
+recenter_distance = 200.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
@@ -98,5 +104,13 @@ camera_path = NodePath("../Camera")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CityPlayerCharacter"]
 shape = SubResource("Capsule_driver")
 
+[node name="City" parent="." instance=ExtResource("11_city")]
+
 [node name="UrbanPlayerFlow" type="Node3D" parent="."]
 script = ExtResource("9_flow")
+enabled = true
+prop_count = 4
+prop_scene = ExtResource("12_prop")
+lateral_amplitude = 3.0
+travel = 40.0
+speed = 0.15

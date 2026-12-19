@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/camera/camera_selector.gd" id="5_selector"]
 [ext_resource type="Script" path="res://scripts/ui/car_hud.gd" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="7_surface"]
+[ext_resource type="Script" path="res://scripts/world/terrain_follower.gd" id="8_terrain"]
 
 [sub_resource type="BoxShape3D" id="Box_ground"]
 size = Vector3(3000, 2, 6000)
@@ -27,8 +28,11 @@ light_energy = 1.15
 shadow_enabled = true
 
 [node name="Ground" type="StaticBody3D" parent="."]
-script = ExtResource("7_surface")
-kind = 3
+script = ExtResource("8_terrain")
+target = NodePath("../Car")
+step = 12.0
+half_size = 1500.0
+recenter_distance = 300.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
@@ -68,3 +72,4 @@ camera_path = NodePath("../Camera")
 [node name="CarHUD" type="Control" parent="."]
 script = ExtResource("6_hud")
 car_path = NodePath("../Car")
+

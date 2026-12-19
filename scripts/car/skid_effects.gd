@@ -201,8 +201,9 @@ func _process(delta: float) -> void:
 		ps.global_position = p + n * 0.05
 		ps.color = color
 		# Godot 4 has no emission_rate on CPUParticles3D; amount/lifetime is the rate.
-		ps.amount = int(round(rate * maxf(0.05, ps.lifetime)))
 		ps.emitting = rate > 0.01
+		if ps.emitting:
+			ps.amount = int(round(rate * maxf(0.05, ps.lifetime)))
 
 
 func _rebuild_trail(i: int) -> void:
