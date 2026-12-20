@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/car/Car.tscn" id="1_car"]
 [ext_resource type="PackedScene" path="res://scenes/road/DesertSegment.tscn" id="2_seg"]
@@ -8,6 +8,9 @@
 [ext_resource type="Script" path="res://scripts/ui/car_hud.gd" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="7_surface"]
 [ext_resource type="Script" path="res://scripts/world/terrain_follower.gd" id="8_terrain"]
+[ext_resource type="Texture2D" path="res://assets/sky/spruit_sunrise_1k.hdr" id="9_sky"]
+[ext_resource type="Texture2D" path="res://assets/terrain/RedSand_Color.png" id="10_sand"]
+[ext_resource type="Texture2D" path="res://assets/terrain/RedSand_NormalGL.png" id="11_sandn"]
 
 [sub_resource type="BoxShape3D" id="Box_ground"]
 size = Vector3(3000, 2, 6000)
@@ -16,14 +19,34 @@ size = Vector3(3000, 2, 6000)
 size = Vector3(3000, 2, 6000)
 
 [sub_resource type="StandardMaterial3D" id="Mat_sand"]
-albedo_color = Color(0.72, 0.58, 0.38, 1)
+albedo_texture = ExtResource("10_sand")
 roughness = 1.0
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("11_sandn")
+uv1_scale = Vector3(120, 240, 1)
+
+[sub_resource type="PanoramaSkyMaterial" id="Mat_sky"]
+panorama = ExtResource("9_sky")
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("Mat_sky")
+
+[sub_resource type="Environment" id="Env_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.65, 1)
+ambient_light_energy = 1.0
 
 [node name="Drive_Main" type="Node3D"]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_main")
+
 [node name="Directional Light" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
-rotation_degrees = Vector3(50, -30, 0)
+rotation_degrees = Vector3(-50, 30, 0)
 light_energy = 1.15
 shadow_enabled = true
 
@@ -44,7 +67,7 @@ mesh = SubResource("Mesh_ground")
 material_override = SubResource("Mat_sand")
 
 [node name="Car" parent="." instance=ExtResource("1_car")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 
 [node name="RoadChain" type="Node3D" parent="."]
 script = ExtResource("3_chain")
@@ -65,11 +88,13 @@ far = 900.0
 script = ExtResource("4_cam")
 target_path = NodePath("../Car")
 
-[node name="CameraSelector" type="Control" parent="."]
-script = ExtResource("5_selector")
-camera_path = NodePath("../Camera")
+[node name="UI" type="CanvasLayer" parent="."]
 
-[node name="CarHUD" type="Control" parent="."]
+[node name="CameraSelector" type="Control" parent="UI"]
+script = ExtResource("5_selector")
+camera_path = NodePath("../../Camera")
+
+[node name="CarHUD" type="Control" parent="UI"]
 script = ExtResource("6_hud")
-car_path = NodePath("../Car")
+car_path = NodePath("../../Car")
 

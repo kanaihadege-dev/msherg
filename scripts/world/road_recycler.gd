@@ -5,14 +5,16 @@ extends Node3D
 ## sent past the back and the back strip before the front, with the same
 ## 100 / 200 guard loops as the original.
 
-@export var target: Node3D
+@export var target: NodePath
 @export var length: float = 10.0
 
 var _list: Array[Node3D] = []
 var _half: float = 0.0
+var _target_node: Node3D = null
 
 
 func _ready() -> void:
+	_target_node = get_node_or_null(target) as Node3D
 	for child in get_children():
 		if child is Node3D:
 			_list.append(child as Node3D)
@@ -26,10 +28,10 @@ func _sort_by_z(a: Node3D, b: Node3D) -> bool:
 
 
 func _process(_delta: float) -> void:
-	if target == null or _list.is_empty():
+	if _target_node == null or not is_instance_valid(_target_node) or _list.is_empty():
 		return
 
-	var tz: float = target.global_position.z
+	var tz: float = _target_node.global_position.z
 	var guard: int = 0
 
 	# Target moved ahead of the front strip -> recycle front to back.

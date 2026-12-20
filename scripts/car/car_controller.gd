@@ -534,7 +534,9 @@ func _physics_process(delta: float) -> void:
 	var downforce := downforce_coefficient * speed * speed
 	for i in range(4):
 		if contact[i]:
-			apply_force(up * fz[i], mount_pos[i])
+			# Godot's apply_force position is an offset from the body origin (world axes),
+			# not an absolute world point like Unity's AddForceAtPosition.
+			apply_force(up * fz[i], mount_pos[i] - global_position)
 
 	# --- longitudinal: drive / brake request for the whole car ---
 	var drive_force := 0.0
@@ -672,7 +674,7 @@ func _physics_process(delta: float) -> void:
 			lon_skid = clampf(absf(vl) / 4.0, 0.0, 1.0)
 		skid[i] = maxf(lat_skid, lon_skid)
 
-		apply_force(hr * fy + hf * fx, hit_point[i])
+		apply_force(hr * fy + hf * fx, hit_point[i] - global_position)
 
 	tire_slip = max_slip
 
@@ -682,8 +684,8 @@ func _physics_process(delta: float) -> void:
 	if speed > 0.01:
 		var resist: float = drag_coefficient * speed * speed + rolling_resistance * 0.5 * (mix_f.roll + mix_r.roll) * m * g
 		resist = minf(resist, m * speed / dt)
-		apply_force(-vel / speed * resist, com_world)
-	apply_force(-up * downforce, com_world)
+		apply_force(-vel / speed * resist, com_world - global_position)
+	apply_force(-up * downforce, com_world - global_position)
 
 	# --- small yaw damping (world up, like Unity's Vector3.up) ---
 	var av := angular_velocity
@@ -725,8 +727,11 @@ func probe_wheels(dt: float) -> int:
 			comp_prev[i] = 0.0
 			spring_len[i] = full
 			continue
-		var distance := float(hit.get("distance", 0.0))
-		var raw := distance - wheel_radius
+		# Godot's intersect_ray result has no "distance" key (Unity's RaycastHit.distance
+		# is measured along the ray); derive it from the hit position.
+		var hit_pos: Vector3 = hit.get("position", Vector3.ZERO) as Vector3
+		var hit_dist := (hit_pos - mount).dot(-up)
+		var raw := hit_dist - wheel_radius
 		var spring_len_now := clampf(raw, 0.0, full)
 		var c := (full - spring_len_now) + maxf(0.0, -raw)
 		var cv := clampf((c - comp_prev[i]) / dt, -8.0, 8.0) if contact[i] else 0.0

@@ -4,23 +4,25 @@ extends Node3D
 ## Port of the Unity `RoadChain` (LateUpdate -> _process with a late priority).
 ## The segment at ring-buffer index `posmod(k, n)` is placed at `step * k`
 ## in local space, so keep this node's own transform at the origin (as in Unity).
+##
+## NOTE: `target` is a NodePath export (not a Node export): Node-typed exports
+## stored as NodePath in hand-authored .tscn files are not resolved on load.
 
-@export var target: Node3D
+@export var target: NodePath
 @export var step: Vector3 = Vector3(650.002, 0.0, 1039.184)
 @export var start_z: float = -60.0
 
 # Direct-child segments, captured once in _ready.
 var _segments: Array[Node3D] = []
-
-# Last segment index the target was in. The bool doubles as the
-# "not initialised" sentinel (Unity used int.MinValue for `last`).
 var _last: int = -1
 var _has_last: bool = false
+var _target_node: Node3D = null
 
 
 func _ready() -> void:
 	# Godot has no LateUpdate: a high priority makes this run after the car.
 	process_priority = 100
+	_target_node = get_node_or_null(target) as Node3D
 
 	_segments.clear()
 	for child in get_children():
@@ -29,7 +31,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if target == null:
+	if _target_node == null or not is_instance_valid(_target_node):
 		return
 
 	var n: int = _segments.size()
@@ -37,7 +39,7 @@ func _process(_delta: float) -> void:
 		return
 
 	# Which segment index is the target currently "in"?
-	var c: int = floori((target.global_position.z - start_z) / step.z)
+	var c: int = floori((_target_node.global_position.z - start_z) / step.z)
 	if _has_last and c == _last:
 		return
 	_last = c

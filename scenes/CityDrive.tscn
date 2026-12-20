@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/car/Car.tscn" id="1_car"]
 [ext_resource type="PackedScene" path="res://scenes/road/CitySegment.tscn" id="2_seg"]
@@ -6,21 +6,19 @@
 [ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="4_cam"]
 [ext_resource type="Script" path="res://scripts/camera/camera_selector.gd" id="5_selector"]
 [ext_resource type="Script" path="res://scripts/ui/car_hud.gd" id="6_hud"]
-[ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="7_surface"]
 [ext_resource type="Script" path="res://scripts/player/pedestrian.gd" id="8_ped"]
 [ext_resource type="Script" path="res://scripts/world/city_flow.gd" id="9_flow"]
 [ext_resource type="Script" path="res://scripts/world/terrain_follower.gd" id="10_terrain"]
 [ext_resource type="PackedScene" path="res://scenes/city/City.tscn" id="11_city"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Service_Station.fbx" id="12_prop"]
+[ext_resource type="PackedScene" path="res://assets/city/cartoon/Cars/Car_13.fbx" id="12_prop"]
+[ext_resource type="Texture2D" path="res://assets/sky/spruit_sunrise_1k.hdr" id="13_sky"]
+[ext_resource type="Script" path="res://scripts/world/city_materials.gd" id="14_citymat"]
 
 [sub_resource type="BoxShape3D" id="Box_ground"]
 size = Vector3(1000, 2, 1000)
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 size = Vector3(1000, 2, 1000)
-
-[sub_resource type="BoxShape3D" id="Box_park"]
-size = Vector3(60, 2, 60)
 
 [sub_resource type="CapsuleShape3D" id="Capsule_driver"]
 radius = 0.28
@@ -30,10 +28,26 @@ height = 1.8
 albedo_color = Color(0.42, 0.45, 0.48, 1)
 roughness = 0.95
 
+[sub_resource type="PanoramaSkyMaterial" id="Mat_sky"]
+panorama = ExtResource("13_sky")
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("Mat_sky")
+
+[sub_resource type="Environment" id="Env_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.65, 1)
+ambient_light_energy = 1.0
+
 [node name="CityDrive" type="Node3D"]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_main")
+
 [node name="Directional Light" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(50, -30, 0)
+rotation_degrees = Vector3(-50, 30, 0)
 light_energy = 1.15
 shadow_enabled = true
 
@@ -45,24 +59,16 @@ half_size = 500.0
 recenter_distance = 200.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)
 shape = SubResource("Box_ground")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)
 mesh = SubResource("Mesh_ground")
 material_override = SubResource("Mat_ground")
 
-[node name="ParkGround" type="StaticBody3D" parent="."]
-script = ExtResource("7_surface")
-kind = 3
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, -0.2, 60)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ParkGround"]
-shape = SubResource("Box_park")
-
 [node name="Car" parent="." instance=ExtResource("1_car")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 
 [node name="CityRoadSystem" type="Node3D" parent="."]
 script = ExtResource("3_chain")
@@ -87,13 +93,15 @@ far = 900.0
 script = ExtResource("4_cam")
 target_path = NodePath("../Car")
 
-[node name="CameraSelector" type="Control" parent="."]
-script = ExtResource("5_selector")
-camera_path = NodePath("../Camera")
+[node name="UI" type="CanvasLayer" parent="."]
 
-[node name="CarHUD" type="Control" parent="."]
+[node name="CameraSelector" type="Control" parent="UI"]
+script = ExtResource("5_selector")
+camera_path = NodePath("../../Camera")
+
+[node name="CarHUD" type="Control" parent="UI"]
 script = ExtResource("6_hud")
-car_path = NodePath("../Car")
+car_path = NodePath("../../Car")
 
 [node name="CityPlayerCharacter" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 1.0, -1.2)
@@ -114,3 +122,7 @@ prop_scene = ExtResource("12_prop")
 lateral_amplitude = 3.0
 travel = 40.0
 speed = 0.15
+
+[node name="PropMaterials" type="Node3D" parent="UrbanPlayerFlow"]
+script = ExtResource("14_citymat")
+wait_for_frame = true

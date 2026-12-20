@@ -1,34 +1,72 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=12 format=3]
 
-[ext_resource type="Mesh" path="res://assets/road/Tile_Asphalt.obj" id="1_mesh"]
-[ext_resource type="Mesh" path="res://assets/road/Tile_Markings.obj" id="2_mark"]
-[ext_resource type="Mesh" path="res://assets/road/Road_Collider.obj" id="3_col"]
-[ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="4_surface"]
-[ext_resource type="Script" path="res://scripts/world/road_segment.gd" id="5_segment"]
+[ext_resource type="Script" path="res://scripts/car/surface_zone.gd" id="1_surface"]
+[ext_resource type="Script" path="res://scripts/world/city_road_decor.gd" id="2_decor"]
+
+[sub_resource type="PlaneMesh" id="mesh_pavement"]
+size = Vector2(250, 160)
+
+[sub_resource type="StandardMaterial3D" id="mat_pavement"]
+albedo_color = Color(0.22, 0.245, 0.27, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="mesh_street"]
+size = Vector2(12, 160)
 
 [sub_resource type="StandardMaterial3D" id="mat_asphalt"]
-albedo_color = Color(0.16, 0.17, 0.19, 1)
+albedo_color = Color(0.075, 0.08, 0.09, 1)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="mat_mark"]
-albedo_color = Color(0.90, 0.88, 0.70, 1)
-roughness = 0.9
+[sub_resource type="BoxMesh" id="mesh_sidewalk"]
+size = Vector3(3, 0.16, 160)
+
+[sub_resource type="StandardMaterial3D" id="mat_sidewalk"]
+albedo_color = Color(0.38, 0.4, 0.42, 1)
+roughness = 0.92
+
+[sub_resource type="BoxShape3D" id="shape_ground"]
+size = Vector3(250, 0.4, 160)
+
+[sub_resource type="BoxShape3D" id="shape_curb"]
+size = Vector3(3, 0.16, 160)
 
 [node name="CitySegment" type="Node3D" groups=["surface"]]
-script = ExtResource("5_segment")
-collision_mesh = ExtResource("3_col")
-collision_node = NodePath("StaticBody3D/CollisionShape3D")
 
-[node name="Asphalt" type="MeshInstance3D" parent="."]
-mesh = ExtResource("1_mesh")
-material_override = SubResource("mat_asphalt")
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("2_decor")
 
-[node name="Markings" type="MeshInstance3D" parent="."]
-mesh = ExtResource("2_mark")
-material_override = SubResource("mat_mark")
+[node name="Pavement" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
+mesh = SubResource("mesh_pavement")
+surface_material_override/0 = SubResource("mat_pavement")
+
+[node name="Street" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 40)
+mesh = SubResource("mesh_street")
+surface_material_override/0 = SubResource("mat_asphalt")
+
+[node name="SidewalkLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.08, 40)
+mesh = SubResource("mesh_sidewalk")
+surface_material_override/0 = SubResource("mat_sidewalk")
+
+[node name="SidewalkRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.08, 40)
+mesh = SubResource("mesh_sidewalk")
+surface_material_override/0 = SubResource("mat_sidewalk")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
-script = ExtResource("4_surface")
+script = ExtResource("1_surface")
 kind = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 40)
+shape = SubResource("shape_ground")
+
+[node name="CurbLeft" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.08, 40)
+shape = SubResource("shape_curb")
+
+[node name="CurbRight" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.08, 40)
+shape = SubResource("shape_curb")

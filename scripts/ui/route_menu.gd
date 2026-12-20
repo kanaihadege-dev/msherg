@@ -22,7 +22,7 @@ var _transitioning: bool = false
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_background()
 	_build_menu()
 	_resized()
@@ -43,7 +43,7 @@ func _build_background() -> void:
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_SCALE
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
 	# Quiet corner accents, like the original IMGUI version.
@@ -64,12 +64,12 @@ func _build_background() -> void:
 func _build_menu() -> void:
 	_column = VBoxContainer.new()
 	_column.name = "RouteColumn"
-	_column.add_theme_constant_override("separation", 22)
+	_column.add_theme_constant_override("separation", 12)
 	add_child(_column)
 
-	_column.add_child(_make_label("DRIVE  /  MAURITANIA", 15, Color(0.58, 0.78, 0.80, 1.0), HORIZONTAL_ALIGNMENT_CENTER, false))
-	_column.add_child(_make_label("اختر طريق رحلتك", 46, WHITE, HORIZONTAL_ALIGNMENT_CENTER, true))
-	_column.add_child(_make_label("اختر العالم الذي تريد أن تقود فيه", 20, MUTED, HORIZONTAL_ALIGNMENT_CENTER, true))
+	_column.add_child(_make_label("DRIVE  /  MAURITANIA", 14, Color(0.58, 0.78, 0.80, 1.0), HORIZONTAL_ALIGNMENT_CENTER, false))
+	_column.add_child(_make_label("اختر طريق رحلتك", 38, WHITE, HORIZONTAL_ALIGNMENT_CENTER, true))
+	_column.add_child(_make_label("اختر العالم الذي تريد أن تقود فيه", 17, MUTED, HORIZONTAL_ALIGNMENT_CENTER, true))
 
 	_desert_button_label = _add_card(
 		"01     CURRENT ROUTE  /  DESERT", SAND,
@@ -109,8 +109,7 @@ func _add_card(
 	description: String, destination: String
 ) -> Label:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(360.0, 210.0)
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size = Vector2(360.0, 168.0)
 	card.focus_mode = Control.FOCUS_NONE
 
 	var normal := StyleBoxFlat.new()
@@ -121,8 +120,8 @@ func _add_card(
 	normal.corner_radius_bottom_right = 28
 	normal.content_margin_left = 24.0
 	normal.content_margin_right = 24.0
-	normal.content_margin_top = 20.0
-	normal.content_margin_bottom = 20.0
+	normal.content_margin_top = 12.0
+	normal.content_margin_bottom = 12.0
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = Color(0.075, 0.115, 0.15, 0.99)
 	card.add_theme_stylebox_override("normal", normal)
@@ -132,17 +131,17 @@ func _add_card(
 	# Inner layout (ignores mouse so the whole card stays clickable).
 	var inner := VBoxContainer.new()
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inner.add_theme_constant_override("separation", 2)
-	inner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inner.add_theme_constant_override("separation", 0)
+	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card.add_child(inner)
 
-	var kicker := _make_label(eyebrow, 13, Color(accent.r, accent.g, accent.b, 0.95), HORIZONTAL_ALIGNMENT_LEFT, false)
+	var kicker := _make_label(eyebrow, 12, Color(accent.r, accent.g, accent.b, 0.95), HORIZONTAL_ALIGNMENT_LEFT, false)
 	inner.add_child(kicker)
-	inner.add_child(_make_label(arabic_title, 34, WHITE, HORIZONTAL_ALIGNMENT_CENTER, true))
-	inner.add_child(_make_label(english_title, 13, Color(0.72, 0.77, 0.81, 1.0), HORIZONTAL_ALIGNMENT_CENTER, false))
-	inner.add_child(_make_label(description, 17, MUTED, HORIZONTAL_ALIGNMENT_CENTER, true))
+	inner.add_child(_make_label(arabic_title, 29, WHITE, HORIZONTAL_ALIGNMENT_CENTER, true))
+	inner.add_child(_make_label(english_title, 12, Color(0.72, 0.77, 0.81, 1.0), HORIZONTAL_ALIGNMENT_CENTER, false))
+	inner.add_child(_make_label(description, 15, MUTED, HORIZONTAL_ALIGNMENT_CENTER, true))
 
-	var go_label := _make_label("ابدأ القيادة", 18, WHITE, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var go_label := _make_label("ابدأ القيادة", 16, WHITE, HORIZONTAL_ALIGNMENT_CENTER, true)
 	go_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	inner.add_child(go_label)
 
@@ -171,8 +170,8 @@ func _resized() -> void:
 	_column.anchor_bottom = 1.0
 	_column.offset_left = 16.0
 	_column.offset_right = -16.0
-	_column.offset_top = size.y * 0.57 + 16.0 if stacked else 40.0
-	_column.offset_bottom = -24.0
+	_column.offset_top = size.y * 0.57 + 16.0 if stacked else 26.0
+	_column.offset_bottom = -20.0
 
 
 func _begin_route(destination: String, label: Label) -> void:

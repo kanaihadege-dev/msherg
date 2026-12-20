@@ -5,19 +5,24 @@ extends Node3D
 ## Child i sits at Vector3(dx * k, 0, length * k) with
 ## k = floori(target.z / length) - 2 + i, recomputed when k changes.
 
-@export var target: Node3D
+@export var target: NodePath
 @export var length: float = 116.0
 @export var dx: float = 0.0
 
 var _last: int = 0
 var _has_last: bool = false
+var _target_node: Node3D = null
+
+
+func _ready() -> void:
+	_target_node = get_node_or_null(target) as Node3D
 
 
 func _process(_delta: float) -> void:
-	if target == null:
+	if _target_node == null or not is_instance_valid(_target_node):
 		return
 
-	var c: int = floori(target.global_position.z / length)
+	var c: int = floori(_target_node.global_position.z / length)
 	if _has_last and c == _last:
 		return
 	_last = c

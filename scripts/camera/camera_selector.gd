@@ -28,7 +28,7 @@ var _built_count: int = -1
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Pedestrian hides the bar while on foot by looking for this group.
 	add_to_group("camera_selector")

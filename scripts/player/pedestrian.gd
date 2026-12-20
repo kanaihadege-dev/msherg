@@ -202,6 +202,9 @@ func _begin_enter() -> void:
 	_walking_to_door = true
 	_door_timeout = 2.5
 	_entry_t = 0.0
+	# The entry lerp moves this CharacterBody through the car's box collider;
+	# left enabled, the physics solver would shove the parked RigidBody away.
+	_set_collision_disabled(true)
 	_set_walking(true)
 
 
@@ -255,6 +258,7 @@ func _exit_vehicle() -> void:
 	velocity = Vector3.ZERO
 	_vertical_speed = -2.0
 	visible = true
+	_set_collision_disabled(false)
 	_configure_camera(true) # on foot again: pedestrian angle
 	_exit_requested = false
 	state = State.ON_FOOT
@@ -291,7 +295,11 @@ func _configure_camera(on_foot: bool) -> void:
 			var view: CameraView = (views as Array)[0] as CameraView
 			if view != null:
 				if on_foot:
-					view.offset = _to_godot(pedestrian_camera_offset)
+					# CameraView.offset is authored in Unity heading space; the
+					# follow camera applies the Z-mirror itself, so store the
+					# raw offset here (converting here would double-mirror it
+					# and place the camera in front of the pedestrian).
+					view.offset = pedestrian_camera_offset
 					view.look_height = pedestrian_look_height
 				elif _saved_camera:
 					view.offset = _saved_view_offset
@@ -332,6 +340,12 @@ func _try_set_car(property: String, value: Variant) -> void:
 
 
 # --- Helpers -----------------------------------------------------------------
+
+func _set_collision_disabled(disabled: bool) -> void:
+	for child in get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).set_deferred("disabled", disabled)
+
 
 func _set_walking(walking: bool) -> void:
 	if anim_player == null or not is_instance_valid(anim_player):

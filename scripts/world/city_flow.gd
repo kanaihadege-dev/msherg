@@ -42,6 +42,9 @@ func _apply(t: float) -> void:
 	for i in range(n):
 		var phase: float = TAU * float(i) / float(n)
 		var prop: Node3D = _props[i]
-		var lateral: float = sin(t * speed + phase) * lateral_amplitude
+		# Keep traffic in its own lane (right-hand traffic) with a slight sway
+		# instead of letting the cars cut straight through the parked player car.
+		var lane: float = -3.0 if (i % 2) == 0 else 3.0
+		var lateral: float = lane + sin(t * speed + phase) * minf(lateral_amplitude, 0.8)
 		var forward: float = fposmod(t * speed * 2.0 + float(i) * (travel / float(n)), travel) - travel * 0.5
 		prop.position = Vector3(lateral, 0.0, forward)
