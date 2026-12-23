@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/cars/newcar3/Textures/NewCar3_Wheel_BaseColor.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/cars/newcar3/Textures/T_NewCar3_Wheel_Metallic.png" id="2_metal"]
+[ext_resource type="Texture2D" path="res://assets/cars/newcar3/Textures/T_NewCar3_Wheel_Roughness.png" id="3_rough"]
+[ext_resource type="Texture2D" path="res://assets/cars/newcar3/Textures/NewCar3_Wheel_Normal.png" id="4_normal"]
+
+[resource]
+resource_name = "NewCar3_Wheel_Mat"
+albedo_texture = ExtResource("1_albedo")
+metallic = 1.0
+metallic_texture = ExtResource("2_metal")
+metallic_texture_channel = 0
+roughness = 1.0
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("4_normal")
+cull_mode = 2

@@ -8,16 +8,14 @@
 # automatic gearbox, RWD open differential, drag + downforce + yaw damping.
 #
 # COORDINATE SYSTEM / HANDEDNESS ------------------------------------------------
-# Unity is left-handed (+Z forward); Godot is right-handed (-Z forward).
-# `forward_sign` bridges the two:
-#   * 1.0  -> local +Z is forward (try this FIRST if the imported FBX still
-#             faces +Z after import; this reproduces the Unity frame exactly).
-#   * -1.0 -> local -Z is forward (Godot-native). Use this if the car drives
-#             backwards or D/A steer the wrong way. Flip it as one single
-#             change: every forward/lateral direction below is derived from it.
-# The lateral axis is always `up.cross(forward)` and the tire lateral axis is
-# always `normal.cross(steered_forward)`, so they stay mutually consistent when
-# the sign is flipped (Unity's Vector3.Cross(n, hf) is preserved).
+# Godot-native convention throughout: local -Z is forward, local +X is the
+# car's right-hand side, and a positive `steer_angle` / `steer_input` turns the
+# car RIGHT (which is a NEGATIVE rotation about world +Y in Godot's right-handed
+# frame). The Unity original used left-handed +Z forward with a positive yaw
+# rate meaning "right"; every yaw-rate / angular-velocity term below is mirrored
+# accordingly, while the physical tuning numbers are identical.
+# The lateral axis is `forward.cross(up)` (= +X for a -Z-facing car) and the
+# tire lateral axis is `steered_forward.cross(normal)`.
 # =============================================================================
 class_name CarController
 extends RigidBody3D
@@ -27,12 +25,11 @@ signal gear_changed(old_gear: int, new_gear: int)
 # -----------------------------------------------------------------------------
 # Orientation & wheels
 # -----------------------------------------------------------------------------
-@export var forward_sign: float = 1.0
 @export var wheel_mounts: Array[Vector3] = [
-	Vector3(-0.78, 0.37, 1.56),  # 0 = FL
-	Vector3(0.78, 0.37, 1.56),   # 1 = FR
-	Vector3(-0.78, 0.37, -1.51), # 2 = RL
-	Vector3(0.78, 0.37, -1.51),  # 3 = RR
+	Vector3(-0.78, 0.37, -1.56),  # 0 = FL
+	Vector3(0.78, 0.37, -1.56),   # 1 = FR
+	Vector3(-0.78, 0.37, 1.51),   # 2 = RL
+	Vector3(0.78, 0.37, 1.51),    # 3 = RR
 ]
 ## Explicit FL, FR, RL, RR Marker3D paths. When assigned, their local positions
 ## overwrite `wheel_mounts` and drive front_z / rear_z / track / wheel_radius.
@@ -235,13 +232,13 @@ var mix_r = SurfaceZone.SurfaceMix.new()
 var surf_init: bool = false
 
 var esp_torque_sm: float = 0.0
-var front_z: float = 1.56
-var rear_z: float = -1.51
+var front_z: float = -1.56
+var rear_z: float = 1.51
 var track: float = 1.56
 var wheelbase: float = 3.07
 var com_z: float = 0.0
-var a: float = 0.0                     # COM -> front axle
-var b: float = 0.0                     # COM -> rear axle
+var a: float = 0.0                     # COM -> front axle distance (positive)
+var b: float = 0.0                     # COM -> rear axle distance (positive)
 
 var steer_input: float = 0.0
 var throttle_input: float = 0.0
@@ -301,10 +298,10 @@ func _ready() -> void:
 
 	_setup_wheels()
 
-	wheelbase = maxf(0.5, front_z - rear_z)
+	wheelbase = maxf(0.5, absf(front_z - rear_z))
 	com_z = lerpf(rear_z, front_z, center_of_mass_bias)
-	a = front_z - com_z
-	b = com_z - rear_z
+	a = absf(front_z - com_z)
+	b = absf(com_z - rear_z)
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, center_of_mass_height, com_z)
 
@@ -444,8 +441,8 @@ func _physics_process(delta: float) -> void:
 
 	var vel := linear_velocity
 	var up := global_transform.basis.y.normalized()
-	var fwd := global_transform.basis.z.normalized() * forward_sign
-	var right := up.cross(fwd).normalized()
+	var fwd := -global_transform.basis.z.normalized()
+	var right := fwd.cross(up).normalized()
 	var v_f := vel.dot(fwd)
 	var speed := vel.length()
 	forward_speed = v_f
@@ -490,7 +487,7 @@ func _physics_process(delta: float) -> void:
 
 	# Grip-aware limit + yaw limiter (front slip must stay near its peak).
 	var theta_f := atan2(
-		vel.dot(right) + angular_velocity.y * a,
+		vel.dot(right) - angular_velocity.y * a,
 		maxf(absf(v_f), low_speed_slip_ref)
 	) * rad_to_deg(1.0)
 	var peak_deg := peak_slip_deg / maxf(0.3, mix_f.stiffness) * steer_peak_slip_fraction
@@ -499,7 +496,7 @@ func _physics_process(delta: float) -> void:
 	var hi_v := lerpf(max_steer_angle, theta_f + peak_deg, w_grip)
 	var lo_v := lerpf(-max_steer_angle, theta_f - peak_deg, w_grip)
 	var yaw_max := maxf(0.05, f_grip_cap * 9.81 / maxf(absf(v_f), 5.0))
-	var yaw_dir := angular_velocity.y * signf(target_steer) / yaw_max
+	var yaw_dir := -angular_velocity.y * signf(target_steer) / yaw_max
 	if yaw_dir > yaw_limit_start:
 		var ky := clampf((yaw_dir - yaw_limit_start) / maxf(0.05, yaw_limit_end - yaw_limit_start), 0.0, 1.0)
 		target_steer *= 1.0 - w_grip * (ky * ky * (3.0 - 2.0 * ky))
@@ -582,9 +579,9 @@ func _physics_process(delta: float) -> void:
 		var mix = mix_f if front else mix_r
 		var n := hit_normal[i]
 		var steer_deg := steer_l if i == 0 else (steer_r if i == 1 else 0.0)
-		var hf := Basis(up, deg_to_rad(steer_deg)) * fwd
+		var hf := Basis(up, -deg_to_rad(steer_deg)) * fwd
 		hf = project_on_plane(hf, n).normalized()
-		var hr := n.cross(hf)                 # Unity: Vector3.Cross(n, hf)
+		var hr := hf.cross(n)               # car-right lateral axis of the tire
 		var vp := point_velocity(hit_point[i])
 		var vl := vp.dot(hf)
 		var vs := vp.dot(hr)
@@ -694,7 +691,7 @@ func _physics_process(delta: float) -> void:
 	# --- ESP-like stabiliser: yaw error + slip, released under handbrake ---
 	var esp_target := 0.0
 	if stability > 0.0 and handbrake < 0.5 and v_f > 8.0:
-		var desired := v_f * tan(steer_angle * deg_to_rad(1.0)) / wheelbase
+		var desired := -v_f * tan(steer_angle * deg_to_rad(1.0)) / wheelbase
 		var yaw_ref := maxf(0.05, f_grip_cap * 9.81 / maxf(absf(v_f), 5.0))
 		desired = clampf(desired, -yaw_ref, yaw_ref)
 		var err := av.y - desired
@@ -702,7 +699,10 @@ func _physics_process(delta: float) -> void:
 		if mag > 0.0 and absf(av.y) > absf(desired):
 			esp_target += -signf(err) * mag * stability_torque * stability
 		var excess := maxf(0.0, absf(beta) * rad_to_deg(1.0) - esp_slip_deg)
-		if excess > 0.0 and signf(av.y) == -signf(beta):
+		# Godot: positive yaw rate is a LEFT turn, so the slide term triggers when
+		# the yaw rate carries the same sign as the body slip (velocity to the right
+		# of the nose + right-hand yaw = spinning further into a right-hand slide).
+		if excess > 0.0 and signf(av.y) == signf(beta):
 			esp_target += -signf(av.y) * excess * esp_slip_torque * stability
 	esp_torque_sm = lerpf(esp_torque_sm, esp_target, 1.0 - exp(-esp_smoothing * dt))
 	if absf(esp_torque_sm) > 0.01:
@@ -923,11 +923,11 @@ func _update_wheel_visuals() -> void:
 		if n == null or not is_instance_valid(n):
 			continue
 		if i < 2:
-			n.rotation.y = deg_to_rad(v_steer_l if i == 0 else v_steer_r)
+			# Positive steer = right turn, which is negative rotation about +Y.
+			n.rotation.y = -deg_to_rad(v_steer_l if i == 0 else v_steer_r)
 		var spin := wheel_visual_angle[i] if realistic_dynamics_enabled else (spin_angle if i < 2 else rear_spin_angle)
-		# Spin axis (x) and steer axis (y) assume the common FBX wheel orientation;
-		# swap axes here if a particular model was imported differently.
-		n.rotation.x = deg_to_rad(spin)
+		# Rolling toward local -Z is negative rotation about the +X axle.
+		n.rotation.x = -deg_to_rad(spin)
 
 
 # =============================================================================

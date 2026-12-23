@@ -1,102 +1,88 @@
 [gd_scene load_steps=14 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/city_materials.gd" id="12_citymat"]
-
-[ext_resource type="PackedScene" path="res://assets/city/models/Noor_Tower.fbx" id="1_noor"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Brick_Midrise.fbx" id="2_brick"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Glass_Office_Tower.fbx" id="3_glass"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Suburban_House.fbx" id="4_house"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Route66_Diner.fbx" id="5_diner"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Service_Station.fbx" id="6_station"]
-[ext_resource type="PackedScene" path="res://assets/city/models/American_Water_Tower.fbx" id="7_water"]
-[ext_resource type="PackedScene" path="res://assets/city/cartoon/Vegetation/Palm_03.fbx" id="8_palm"]
-[ext_resource type="PackedScene" path="res://assets/city/cartoon/Props/Bus_Stop_02.fbx" id="9_busstop"]
-[ext_resource type="PackedScene" path="res://assets/city/cartoon/Props/traffic_light_001.fbx" id="10_light"]
-[ext_resource type="PackedScene" path="res://assets/thirdparty/kenney/NatureKit/tree_default.fbx" id="11_tree"]
+[ext_resource type="Script" path="res://scripts/world/city_materials.gd" id="1_citymat"]
+[ext_resource type="PackedScene" path="res://assets/city/models/Noor_Tower.fbx" id="2_noor"]
+[ext_resource type="PackedScene" path="res://assets/city/models/UrbanBuilding01.fbx" id="3_urban"]
+[ext_resource type="PackedScene" path="res://assets/city/models/City_Street_Network.fbx" id="4_streetnet"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_District_Roads.fbx" id="5_roads"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Suburban_House.fbx" id="6_house"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Route66_Diner.fbx" id="7_diner"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Service_Station.fbx" id="8_station"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Glass_Office_Tower.fbx" id="9_glass"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Brick_Midrise.fbx" id="10_midrise"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Industrial_Warehouse.fbx" id="11_warehouse"]
+[ext_resource type="PackedScene" path="res://assets/city/models/American_Water_Tower.fbx" id="12_water"]
 
 [node name="City" type="Node3D"]
-script = ExtResource("12_citymat")
+script = ExtResource("1_citymat")
 
-[node name="Noor_Tower" parent="." instance=ExtResource("1_noor")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -66, 0, 260)
+[node name="UrbanBuilding01" parent="." instance=ExtResource("3_urban")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 0, -40)
 
-[node name="Glass_Tower_A" parent="." instance=ExtResource("3_glass")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 112)
+[node name="Noor_Tower" parent="." instance=ExtResource("2_noor")]
+transform = Transform3D(-0.5, 0, 0, 0, 0.5, 0, 0, 0, -0.5, -55, 0, -400)
 
-[node name="Glass_Tower_B" parent="." instance=ExtResource("3_glass")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42, 0, 318)
+[node name="CityStreetNetwork" parent="." instance=ExtResource("4_streetnet")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 0, 0, -220)
 
-[node name="Brick_Midrise_A" parent="." instance=ExtResource("2_brick")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -34, 0, 78)
+[node name="AmericanCityExpansion" type="Node3D" parent="."]
 
-[node name="Brick_Midrise_B" parent="." instance=ExtResource("2_brick")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35, 0, 188)
+[node name="AmericanDistrictRoads" parent="AmericanCityExpansion" instance=ExtResource("5_roads")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 0, 0, 0)
 
-[node name="Diner_A" parent="." instance=ExtResource("5_diner")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31, 0, 38)
+[node name="MapleCrossing" type="Node3D" parent="AmericanCityExpansion"]
 
-[node name="Diner_B" parent="." instance=ExtResource("5_diner")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, 232)
+[node name="Maple_House_01" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("6_house")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -77, 0, -1350)
 
-[node name="House_A" parent="." instance=ExtResource("4_house")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33, 0, 34)
+[node name="Maple_House_02" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("6_house")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -60, 0, -1350)
 
-[node name="House_B" parent="." instance=ExtResource("4_house")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 33, 0, -14)
+[node name="Maple_House_03" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("6_house")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -77, 0, -1490)
 
-[node name="House_C" parent="." instance=ExtResource("4_house")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33, 0, 184)
+[node name="Maple_House_04" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("6_house")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -60, 0, -1490)
 
-[node name="House_D" parent="." instance=ExtResource("4_house")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34, 0, 252)
+[node name="Maple_House_05" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("6_house")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -77, 0, -1635)
 
-[node name="Service_Station" parent="." instance=ExtResource("6_station")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -34, 0, 118)
+[node name="Maple_House_06" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("6_house")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -60, 0, -1635)
 
-[node name="Water_Tower" parent="." instance=ExtResource("7_water")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 10)
+[node name="Maple_Route66_Diner" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("7_diner")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -20.5, 0, -1635)
 
-[node name="Palm_L1" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, -8.4, 0.08, 16)
+[node name="Maple_Service_Station" parent="AmericanCityExpansion/MapleCrossing" instance=ExtResource("8_station")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, -20.5, 0, -1350)
 
-[node name="Palm_L2" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, -8.4, 0.08, 58)
+[node name="Northgate" type="Node3D" parent="AmericanCityExpansion"]
 
-[node name="Palm_L3" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, -8.4, 0.08, 98)
+[node name="Northgate_Glass_Tower" parent="AmericanCityExpansion/Northgate" instance=ExtResource("9_glass")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 68, 0, -650)
 
-[node name="Palm_L4" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, -8.4, 0.08, 152)
+[node name="Northgate_Midrise_01" parent="AmericanCityExpansion/Northgate" instance=ExtResource("10_midrise")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 20, 0, -650)
 
-[node name="Palm_R1" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 8.4, 0.08, 26)
+[node name="Northgate_Midrise_02" parent="AmericanCityExpansion/Northgate" instance=ExtResource("10_midrise")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 68, 0, -800)
 
-[node name="Palm_R2" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 8.4, 0.08, 70)
+[node name="Northgate_Midrise_03" parent="AmericanCityExpansion/Northgate" instance=ExtResource("10_midrise")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 20, 0, -950)
 
-[node name="Palm_R3" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 8.4, 0.08, 132)
+[node name="Northgate_Midrise_04" parent="AmericanCityExpansion/Northgate" instance=ExtResource("10_midrise")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 68, 0, -950)
 
-[node name="Palm_R4" parent="." instance=ExtResource("8_palm")]
-transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 8.4, 0.08, 178)
+[node name="Riverport" type="Node3D" parent="AmericanCityExpansion"]
 
-[node name="Bus_Stop" parent="." instance=ExtResource("9_busstop")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.0, 0.08, 44)
+[node name="Riverport_Office_Block" parent="AmericanCityExpansion/Riverport" instance=ExtResource("10_midrise")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 20, 0, -2455)
 
-[node name="Traffic_Light_1" parent="." instance=ExtResource("10_light")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.5, 0.08, 6)
+[node name="Riverport_Warehouse_01" parent="AmericanCityExpansion/Riverport" instance=ExtResource("11_warehouse")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 69.4, 0, -2155)
 
-[node name="Traffic_Light_2" parent="." instance=ExtResource("10_light")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.5, 0.08, 84)
+[node name="Riverport_Warehouse_02" parent="AmericanCityExpansion/Riverport" instance=ExtResource("11_warehouse")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 69.4, 0, -2305)
 
-[node name="Traffic_Light_3" parent="." instance=ExtResource("10_light")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.5, 0.08, 162)
-
-[node name="Tree_0" parent="." instance=ExtResource("11_tree")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0.08, 52)
-
-[node name="Tree_1" parent="." instance=ExtResource("11_tree")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -12, 0.08, 138)
-
-[node name="Tree_2" parent="." instance=ExtResource("11_tree")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 12, 0.08, 208)
+[node name="Riverport_Water_Tower" parent="AmericanCityExpansion/Riverport" instance=ExtResource("12_water")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 111, 0, -2305)

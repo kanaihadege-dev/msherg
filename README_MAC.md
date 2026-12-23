@@ -6,7 +6,7 @@
 
 ```bash
 git lfs install
-git clone -b godot-port https://github.com/kanaihadege-dev/msherg.git
+git clone -b godot-port https://github.com/kanaiahadeg-dev/msherg.git
 cd msherg
 ```
 
@@ -28,22 +28,26 @@ cd msherg
 
 ## بنية المشروع
 
-- `assets/cars/` — نماذج السيارات (FBX) والنسوج ومواد PBR (`NewCar4_*_Mat.tres`).
+- `assets/cars/newcar3/` — سيارة المدينة `NewCar3` (FBX + مواد PBR: `NewCar3_Body_Mat.tres` / `NewCar3_Wheel_Mat.tres`).
+- `assets/cars/newcar4/` — سيارة الطريق البدوي `NewCar4` (FBX + مواد PBR).
 - `assets/road/` — شبكات الطريق الصحراوي المُصدَّرة من Unity (OBJ).
 - `assets/terrain/` — نسائج الرمل (`RedSand_Color.png`, `RedSand_NormalGL.png`).
-- `assets/city/` — مباني وطرق ومركبات المدينة + `textures/` (مواد PBR منقولة من Unity).
+- `assets/city/` — مباني وطرق المدينة (`models/` و`textures/`) بما فيها `UrbanBuilding01.fbx` و`City_Asphalt_Albedo.png`.
+- `assets/driver/` — شخصية السائق على القدمين (Renderpeople Eric) بنموذجها ونسيجها.
 - `assets/audio/` — حلقات صوت CC0.
-- `scripts/car/` — فيزياء السيارة والأسطح والصوت والمؤثرات و`car_visual.gd` (مواد الهيكل والعجلات).
+- `scripts/car/` — فيزياء السيارة، `city_car_visual.gd` (عجلات NewCar3)، و`car_visual.gd` (NewCar4).
 - `scripts/camera/` — الكاميرا متعددة الزوايا.
-- `scripts/world/` — الطريق اللانهائي، إعادة التدوير، تزيين الشارع الحضري (`city_road_decor.gd`)، مواد المدينة (`city_materials.gd`)، وحركة مرور المدينة (`city_flow.gd`).
-- `scripts/player/` — حلقة المشي/الركوب/القيادة/الخروج في المدينة.
-- `scripts/ui/` — HUD وقائمة المسارات.
-- `scenes/` — `main.tscn`, `RouteSelect.tscn`, `Drive_Main.tscn`, `CityDrive.tscn`.
+- `scripts/world/` — الطريق اللانهائي، إعادة التدوير، تزيين الشارع الحضري (`city_road_decor.gd`)، ومواد المدينة (`city_materials.gd`).
+- `scripts/player/` — حلقة المشي/الركوب/القيادة/الخروج في المدينة (`pedestrian.gd`) وشخصية السائق (`driver_model.gd`).
+- `scripts/ui/` — HUD وقائمة المسارات ورسالة الدخول/الخروج العربية (`pedestrian_prompt.gd`).
+- `scenes/` — `main.tscn`, `RouteSelect.tscn`, `Drive_Main.tscn` (بدوي، `Car.tscn` = NewCar4), `CityDrive.tscn` (حضري، `CityCar.tscn` = NewCar3 + مدينة `scenes/city/City.tscn`).
 
 ## الإعدادات المطابقة لـ Unity
 
 - الجاذبية `(0, -9.81, 0)`، خطوة الفيزياء **120 Hz**.
-- القيم الفعلية للسيارة موثّقة في `GODOT_MIGRATION_PLAN.md` (القسم 3.1).
+- سيارة المدينة: كتلة 1200، مقاومة هواء 0، مقاومة دوران 0.05، صندوق تصادم ‏(2, 1.0524879, 4.5) عند (0, 0.726244, 0).
+- المدينة: شارع 12 م بخطوط وأرصفة وحدود كما في `CityRoad_Prototype`، مبنى `UrbanBuilding01` عند (16, 0, ‑40)، شبكة شوارع غربية، برج نور عند (‑55, 0, ‑400) بمقياس 0.5، التوسعة الأمريكية (Maple Crossing / Northgate / Riverport)، ضباب 55→190 وسماء/إضاءة من مشهد Unity.
+- ملاحظة محاور: موضع Unity `(x, y, z)` → Godot `(x, y, ‑z)`، ودوران Unity حول Y بزاوية `θ` → `180° − θ` في Godot (لأن مستورد FBX في Godot يعكس X محلياً).
 - تفاصيل ما جُرّب فعلياً وما بقي: `PARITY_REPORT.md`.
 
 ## التراخيص

@@ -96,6 +96,7 @@ func _ready() -> void:
 	_save_camera_settings()
 	_hold_car()
 	_configure_camera(true) # on foot: pedestrian angle, camera follows this node
+	_set_vehicle_hud(false) # Unity hides CarHUD until the player gets in
 	state = State.ON_FOOT
 
 
@@ -244,6 +245,7 @@ func _finish_enter() -> void:
 	visible = false
 	_set_walking(false)
 	_configure_camera(false) # driving: restore car angle, camera follows the car
+	_set_vehicle_hud(true) # Unity re-enables the car HUD on entry
 	_release_car()
 	state = State.DRIVING
 	_enter_requested = false
@@ -260,8 +262,47 @@ func _exit_vehicle() -> void:
 	visible = true
 	_set_collision_disabled(false)
 	_configure_camera(true) # on foot again: pedestrian angle
+	_set_vehicle_hud(false) # Unity hides the car HUD again when leaving
 	_exit_requested = false
 	state = State.ON_FOOT
+
+
+# --- UI hand-off -------------------------------------------------------------
+
+## Called by the on-screen "enter car" button (E / gamepad A do the same).
+func request_enter() -> void:
+	if state == State.ON_FOOT and can_enter:
+		_enter_requested = true
+
+
+## Called by the on-screen "exit car" button (F / gamepad B do the same).
+func request_exit() -> void:
+	if state == State.DRIVING:
+		_exit_requested = true
+
+
+## 0 = nothing, 1 = on foot next to the car, 2 = on foot too far away,
+## 3 = driving slowly enough to step out. Mirrors CityPedestrianEntry.OnGUI.
+func prompt_state() -> int:
+	match state:
+		State.ON_FOOT:
+			return 1 if can_enter else 2
+		State.DRIVING:
+			return 3 if current_speed_kmh() <= exit_speed_limit_kmh else 0
+		_:
+			return 0
+
+
+func current_speed_kmh() -> float:
+	return _number(car, ["speed_kmh", "SpeedKmh"], 0.0)
+
+
+func _set_vehicle_hud(shown: bool) -> void:
+	for node in get_tree().get_nodes_in_group("car_hud"):
+		if "visible_hud" in node:
+			node.set("visible_hud", shown)
+		if node is CanvasItem:
+			(node as CanvasItem).visible = shown
 
 
 # --- Camera & car hand-off ---------------------------------------------------

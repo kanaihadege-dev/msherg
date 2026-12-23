@@ -10,6 +10,15 @@ const TEXTURED_MATS := [
 	"Cut_Stone", "Dark_Aluminum", "Entry_Wood", "Sign_Deep_Green", "Leaf_Green",
 ]
 
+## Unity city-road flat materials (shared with CitySegment.tscn).
+const ROAD_COLORS := {
+	"City_Background_Pavement": [Color(0.22, 0.245, 0.27), 0.0, 0.92],
+	"City_Sidewalk_Concrete": [Color(0.38, 0.4, 0.42), 0.0, 0.84],
+	"City_Road_Marking": [Color(0.88, 0.86, 0.78), 0.0, 0.78],
+	"USA_Park_Grass": [Color(0.16, 0.23, 0.13), 0.0, 0.95],
+}
+const ASPHALT_TEX := "res://assets/city/textures/City_Asphalt_Albedo.png"
+
 ## base colour (linear-ish sRGB), metallic, roughness, emission energy
 const NOOR_COLORS := {
 	"Noor_Glass_Deep_Teal": [Color(0.035, 0.15, 0.21), 0.62, 0.16, 0.0],
@@ -76,7 +85,44 @@ func _resolve(src: Material, mi: MeshInstance3D) -> Material:
 			_cache[key] = m
 		return _cache[key] as Material
 
-	# American district building materials (textured PBR sets).
+	# Unity city-road materials (some FBX models carry them).
+	if rname == "City_Asphalt_PBR":
+		key = "road:asphalt"
+		if not _cache.has(key):
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.78, 0.79, 0.8)
+			m.metallic = 0.0
+			m.roughness = 0.9
+			m.albedo_texture = load(ASPHALT_TEX)
+			m.uv1_scale = Vector3(2, 10, 1)
+			_cache[key] = m
+		return _cache[key] as Material
+	if ROAD_COLORS.has(rname):
+		key = "road:" + rname
+		if not _cache.has(key):
+			var d: Array = ROAD_COLORS[rname]
+			var m := StandardMaterial3D.new()
+			m.albedo_color = d[0]
+			m.metallic = d[1]
+			m.roughness = d[2]
+			_cache[key] = m
+		return _cache[key] as Material
+
+	# Unity MAT_Warm_Sconce: warm emissive strip (no textures in the source).
+	if rname == "MAT_Warm_Sconce":
+		key = "mat:Warm_Sconce"
+		if not _cache.has(key):
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(1.0, 0.72, 0.43)
+			m.roughness = 0.8
+			m.emission_enabled = true
+			m.emission = Color(1.6, 1.152, 0.688)
+			m.emission_energy_multiplier = 1.0
+			_cache[key] = m
+		return _cache[key] as Material
+
+	# American district building materials (textured PBR sets). Metallic and
+	# smoothness come straight from Unity's URP Lit values (roughness = 1 - smoothness).
 	for base in TEXTURED_MATS:
 		if rname.contains(base) or rname == "MAT_" + base:
 			key = "mat:" + base
@@ -85,16 +131,25 @@ func _resolve(src: Material, mi: MeshInstance3D) -> Material:
 				m.albedo_texture = load(TEX_DIR + "MAT_" + base + "_BaseColor.png")
 				m.normal_enabled = true
 				m.normal_texture = load(TEX_DIR + "MAT_" + base + "_Normal.png")
-				m.roughness = 1.0
-				m.roughness_texture = load(TEX_DIR + "MAT_" + base + "_Roughness.png")
-				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-				if base == "Dark_Aluminum":
-					m.metallic = 0.7
-				elif base == "Tinted_Glass":
-					m.metallic = 0.35
-					m.roughness = 0.35
-				elif base == "Sign_Deep_Green":
-					m.metallic = 0.3
+				m.metallic = 0.0
+				m.roughness = 0.8
+				match base:
+					"Weathered_Brick":
+						m.roughness = 0.88
+					"Window_Reveal":
+						m.metallic = 0.28
+						m.roughness = 0.8
+					"Dark_Aluminum":
+						m.metallic = 0.72
+						m.roughness = 0.42
+					"Tinted_Glass":
+						m.metallic = 0.12
+						m.roughness = 0.22
+					"Entry_Wood":
+						m.roughness = 0.68
+					"Sign_Deep_Green":
+						m.metallic = 0.35
+						m.roughness = 0.52
 				_cache[key] = m
 			return _cache[key] as Material
 

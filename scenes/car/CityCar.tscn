@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_controller.gd" id="1_car"]
+[ext_resource type="PackedScene" path="res://assets/cars/newcar3/Models/NewCar3_Game.fbx" id="2_body"]
+[ext_resource type="Script" path="res://scripts/car/skid_effects.gd" id="3_skid"]
+[ext_resource type="Script" path="res://scripts/car/vehicle_audio.gd" id="4_audio"]
+[ext_resource type="Script" path="res://scripts/car/city_car_visual.gd" id="5_visual"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2, 1.0524879, 4.5)
+
+[node name="CityCar" type="RigidBody3D" groups=["car"]]
+mass = 1200.0
+linear_damp = 0.0
+angular_damp = 0.05
+can_sleep = false
+script = ExtResource("1_car")
+wheel_nodes = Array[NodePath]([NodePath("RMCar26_WheelFrontLeft"), NodePath("RMCar26_WheelFrontRight"), NodePath("RMCar26_WheelRearLeft"), NodePath("RMCar26_WheelRearRight")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.726244, 0)
+shape = SubResource("Box_1")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="NewCar3_Game" parent="Model" instance=ExtResource("2_body")]
+
+[node name="RMCar26_WheelFrontLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.37, -1.33)
+
+[node name="RMCar26_WheelFrontRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.37, -1.33)
+
+[node name="RMCar26_WheelRearLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.37, 1.46)
+
+[node name="RMCar26_WheelRearRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.37, 1.46)
+
+[node name="VisualSetup" type="Node" parent="."]
+script = ExtResource("5_visual")
+
+[node name="SkidEffects" type="Node3D" parent="."]
+script = ExtResource("3_skid")
+
+[node name="VehicleAudio" type="Node" parent="."]
+script = ExtResource("4_audio")

@@ -23,28 +23,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.726244, 0)
 shape = SubResource("Box_1")
 
 [node name="Body" parent="." instance=ExtResource("2_body")]
-transform = Transform3D(0, 0, 2.411358, 0, 2.411358, 0, -2.411358, 0, 0, -0.001633952, 0.7693467, -0.010467529)
+transform = Transform3D(0, 0, -2.411358, 0, 2.411358, 0, 2.411358, 0, 0, 0.001633952, 0.7693467, 0.010467529)
 
 [node name="RMCar26_WheelFrontLeft" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.37, 1.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.37, -1.33)
 
 [node name="Visual" parent="RMCar26_WheelFrontLeft" instance=ExtResource("5_wheel")]
 transform = Transform3D(0, 0, -0.3914, 0, 0.3914, 0, 0.3914, 0, 0, 0, 0, 0)
 
 [node name="RMCar26_WheelFrontRight" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.37, 1.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.37, -1.33)
 
 [node name="Visual" parent="RMCar26_WheelFrontRight" instance=ExtResource("5_wheel")]
 transform = Transform3D(0, 0, -0.3914, 0, 0.3914, 0, 0.3914, 0, 0, 0, 0, 0)
 
 [node name="RMCar26_WheelRearLeft" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.37, -1.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.37, 1.46)
 
 [node name="Visual" parent="RMCar26_WheelRearLeft" instance=ExtResource("5_wheel")]
 transform = Transform3D(0, 0, -0.3914, 0, 0.3914, 0, 0.3914, 0, 0, 0, 0, 0)
 
 [node name="RMCar26_WheelRearRight" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.37, -1.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.37, 1.46)
 
 [node name="Visual" parent="RMCar26_WheelRearRight" instance=ExtResource("5_wheel")]
 transform = Transform3D(0, 0, -0.3914, 0, 0.3914, 0, 0.3914, 0, 0, 0, 0, 0)
